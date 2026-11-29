@@ -20,8 +20,9 @@
     var WA = 'https://wa.me/905331587419?text=' + encodeURIComponent('Merhaba, "İlk taksit Şubat 2027" kampanyası hakkında bilgi almak istiyorum.');
     var TEL = 'tel:+903129118883';
     var FORM = 'hakkimizda.html#iletisim';
-    // Telefon/tablette WhatsApp uygulaması açılır; bilgisayarda WhatsApp'a geçiş zor,
-    // orada iletişim formuna yönlendirilir ve numara düğmede yazılı gösterilir.
+    // İlk düğme her cihazda form: sayfada form varsa oraya iner, yoksa İletişim'e gider.
+    // Telefon/tablette altında WhatsApp ve arama durur; bilgisayarda WhatsApp'a geçiş zor,
+    // orada yalnızca telefon numarası düğmede yazılı gösterilir.
     var MOBILE = window.matchMedia('(pointer: coarse), (max-width: 767px)').matches;
 
     var force = /[?&]kampanya=goster\b/.test(location.search);
@@ -45,13 +46,24 @@ background:rgba(4,22,39,.6);color:#fcf9f1;font-size:22px;line-height:36px;text-a
 #lv-kp .lv-kp-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}\
 #lv-kp .lv-kp-actions a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:3px;\
 font-family:Manrope,system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}\
-#lv-kp .lv-kp-wa{background:#C9A86A;color:#041627}#lv-kp .lv-kp-wa:hover{background:#d6b87e}\
-#lv-kp .lv-kp-tel{border:1px solid rgba(252,249,241,.35);color:#fcf9f1}#lv-kp .lv-kp-tel:hover{border-color:#fcf9f1}\
+#lv-kp .lv-kp-form{background:#C9A86A;color:#041627}#lv-kp .lv-kp-form:hover{background:#d6b87e}\
+#lv-kp .lv-kp-wa,#lv-kp .lv-kp-tel{border:1px solid rgba(252,249,241,.35);color:#fcf9f1}\
+#lv-kp .lv-kp-wa:hover,#lv-kp .lv-kp-tel:hover{border-color:#fcf9f1}\
+#lv-kp .lv-kp-m .lv-kp-form{grid-column:1/-1;min-height:48px;font-size:12px}\
+#lv-kp .lv-kp-card.lv-kp-tall{width:min(420px,calc(100vw - 32px),calc((100vh - 176px) * .8));\
+width:min(420px,calc(100vw - 32px),calc((100dvh - 176px) * .8))}\
 #lv-kp a:focus-visible,#lv-kp button:focus-visible{outline:2px solid #C9A86A;outline-offset:2px}\
 @media (max-width:400px){#lv-kp .lv-kp-actions a{letter-spacing:.06em;font-size:10.5px}}\
 @media (prefers-reduced-motion:reduce){#lv-kp,#lv-kp .lv-kp-card{transition:none}}';
 
     var root, lastFocus;
+
+    function pageForm() { return document.querySelector('form[data-lead-form]'); }
+    function headerHeight() {
+        var h = document.querySelector('header, nav');
+        if (!h || !/fixed|sticky/.test(getComputedStyle(h).position)) return 0;
+        return Math.max(0, h.getBoundingClientRect().bottom);
+    }
 
     function build() {
         var st = document.createElement('style');
@@ -60,21 +72,21 @@ font-family:Manrope,system-ui,sans-serif;font-size:11px;font-weight:700;letter-s
         root = document.createElement('div');
         root.id = 'lv-kp';
         root.innerHTML =
-            '<div class="lv-kp-card" role="dialog" aria-modal="true" aria-label="Kampanya: İlk taksit Şubat 2027, yüzde 50 peşinat, 18 ay sıfır faiz">' +
+            '<div class="lv-kp-card' + (MOBILE ? ' lv-kp-tall' : '') + '" role="dialog" aria-modal="true" aria-label="Kampanya: İlk taksit Şubat 2027, yüzde 50 peşinat, 18 ay sıfır faiz">' +
             '<button type="button" class="lv-kp-x" aria-label="Kapat">&times;</button>' +
             '<img src="' + IMG + '" width="800" height="1000" alt="İlk taksit Şubat 2027. %50 peşinat, kalanı 18 ay sıfır faiz. Lusso Vita.">' +
-            '<div class="lv-kp-actions">' +
+            '<div class="lv-kp-actions' + (MOBILE ? ' lv-kp-m' : '') + '">' +
+            '<a class="lv-kp-form" href="' + FORM + '">Formu doldurun</a>' +
             (MOBILE
-                ? '<a class="lv-kp-wa" href="' + WA + '" target="_blank" rel="noopener noreferrer">WhatsApp ile bilgi al</a>' +
+                ? '<a class="lv-kp-wa" href="' + WA + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' +
                   '<a class="lv-kp-tel" href="' + TEL + '">Hemen ara</a>'
-                : '<a class="lv-kp-wa lv-kp-form" href="' + FORM + '">Formu doldurun</a>' +
-                  '<a class="lv-kp-tel" href="' + TEL + '">0312 911 88 83</a>') +
+                : '<a class="lv-kp-tel" href="' + TEL + '">0312 911 88 83</a>') +
             '</div></div>';
         document.body.appendChild(root);
         root.addEventListener('click', function (e) {
             if (e.target === root || e.target.closest('.lv-kp-x')) close();
-            // Form zaten bu sayfadaysa (Hakkımızda) bağlantı sadece kaydırır: pop-up'ı da kapat.
-            else if (e.target.closest('.lv-kp-form') && document.getElementById('iletisim')) {
+            // Form bu sayfadaysa (İletişim, Daire Tipleri, Villalar) başka sayfaya gitme, oraya kaydır.
+            else if (e.target.closest('.lv-kp-form') && pageForm()) {
                 e.preventDefault();
                 close(true);
             }
@@ -104,12 +116,14 @@ font-family:Manrope,system-ui,sans-serif;font-size:11px;font-weight:700;letter-s
         document.body.style.overflow = '';
         setTimeout(function () { root.classList.remove('lv-open'); }, 300);
         if (toForm) {
-            // Kaydırma kilidi kalktıktan sonra forma kaydır, ilk alana odaklan.
+            // Kaydırma kilidi kalktıktan sonra forma kaydır (sabit üst menünün altına),
+            // bilgisayarda ilk alana odaklan (telefonda klavye formu kapatmasın).
             setTimeout(function () {
-                document.getElementById('iletisim').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                try { history.replaceState(null, '', '#iletisim'); } catch (e) {}
-                var f = document.getElementById('contact-name');
-                if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 700);
+                var form = pageForm();
+                var top = form.getBoundingClientRect().top + window.pageYOffset - headerHeight() - 24;
+                window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+                var f = form.querySelector('[name="name"]');
+                if (f && !MOBILE) setTimeout(function () { f.focus({ preventScroll: true }); }, 700);
             }, 50);
             return;
         }
