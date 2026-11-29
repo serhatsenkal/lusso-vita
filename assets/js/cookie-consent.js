@@ -25,7 +25,7 @@
 (function () {
     'use strict';
 
-    var VERSION = 3;                         // consent text / tool list version (3: Google Ads + GTM added)
+    var VERSION = 4;                         // consent text / tool list version (4: lv_kaynak under "pazarlama")
     var KEY = 'lv_cerez_tercihi';
     var MAX_AGE_MS = 1000 * 60 * 60 * 24 * 182;   // ~6 ay
     var META_PIXEL_ID = '28939791892284691';
@@ -69,6 +69,76 @@
             analytics_storage: c.analitik ? 'granted' : 'denied'
         });
     }
+
+    /* ---------- talep kaynağı (lead attribution) ----------
+     * Which channel a lead form came from. Read by assets/js/lead-form.js through
+     * window.LVKaynak.get() at the moment the visitor sends a form; never sent
+     * anywhere on its own.
+     *   No "pazarlama" consent (rejected or no choice yet): NOTHING is stored on
+     *     the device and no click id (gclid, fbclid...) or referrer is passed on.
+     *     Only the campaign tags in the address of the page the form is on.
+     *   With "pazarlama" consent: the first source of the visit, incl. the click
+     *     id, is kept in this tab's sessionStorage (lv_kaynak) and removed as soon
+     *     as the consent is withdrawn.
+     */
+    var KAYNAK_KEY = 'lv_kaynak';
+    var UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+    var CLICK = ['gclid', 'gbraid', 'wbraid', 'fbclid'];
+    var kaynakNow = (function () {
+        var k = { internal: false };
+        try {
+            var q = new URLSearchParams(location.search);
+            UTM.concat(CLICK).forEach(function (n) { k[n] = (q.get(n) || '').slice(0, 200); });
+            var ref = '';
+            try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+            if (ref === location.hostname) { k.internal = true; ref = ''; }
+            k.ref = ref;
+            k.tagged = !!(k.gclid || k.gbraid || k.wbraid || k.fbclid || k.utm_source);
+            var src = k.utm_source.toLowerCase(), med = k.utm_medium.toLowerCase();
+            if (k.gclid || k.gbraid || k.wbraid || (src === 'google' && /cpc|ppc|paid/.test(med))) k.kaynak = 'Google Ads';
+            else if (k.fbclid || /^(facebook|instagram|fb|ig|meta)$/.test(src)) k.kaynak = 'Meta (Instagram/Facebook)';
+            else if (src) k.kaynak = k.utm_source + (k.utm_medium ? ' / ' + k.utm_medium : '');
+            else if (/(^|\.)google\./.test(ref)) k.kaynak = 'Google arama (organik)';
+            else if (/(^|\.)(instagram|facebook|fb)\.com$/.test(ref)) k.kaynak = 'Instagram/Facebook (organik)';
+            else if (ref) k.kaynak = 'Başka site: ' + ref;
+            else k.kaynak = 'Doğrudan / bilinmiyor';
+            k.landing = location.pathname;
+        } catch (e) {}
+        return k;
+    })();
+    function kaynakStored() {
+        try { return JSON.parse(sessionStorage.getItem(KAYNAK_KEY) || 'null'); } catch (e) { return null; }
+    }
+    function kaynakConsent(granted) {
+        try {
+            if (!granted) return sessionStorage.removeItem(KAYNAK_KEY);
+            var old = kaynakStored();
+            if (old && !kaynakNow.tagged && !kaynakNow.ref) return;   // keep the first source of this visit
+            if (!old && kaynakNow.internal && !kaynakNow.tagged) return;   // first page is not known any more
+            var k = { kaynak: kaynakNow.kaynak, ref: kaynakNow.ref, landing: kaynakNow.landing };
+            UTM.concat(CLICK).forEach(function (n) { k[n] = kaynakNow[n]; });
+            sessionStorage.setItem(KAYNAK_KEY, JSON.stringify(k));
+        } catch (e) {}
+    }
+    window.LVKaynak = {
+        get: function () {
+            var c = read();
+            if (c && c.pazarlama) {
+                var st = kaynakStored();
+                if (st) return st;
+            }
+            if (kaynakNow.internal && !kaynakNow.tagged) return { kaynak: 'Bilinmiyor (çerez izni yok)' };
+            var m = { kaynak: kaynakNow.kaynak, landing: kaynakNow.landing };
+            if (/^Başka site/.test(m.kaynak)) m.kaynak = 'Başka site';
+            // campaign tags only: plain words and numbers, nothing that could identify a person
+            UTM.forEach(function (n) {
+                var v = (kaynakNow[n] || '').slice(0, 80);
+                m[n] = /^[0-9A-Za-zÇĞİÖŞÜçğıöşü+ _.\-]*$/.test(v) ? v : '';
+            });
+            if (/[@<>]/.test(m.kaynak)) m.kaynak = 'Diğer';
+            return m;
+        }
+    };
 
     /* ---------- tools that need consent ---------- */
     var pixelLoaded = false;
@@ -134,6 +204,7 @@
     function applyConsent(c, wasMarketing, wasAnalytics) {
         consentUpdate(c);
         if (c.pazarlama) loadMetaPixel(); else removeMarketingCookies();
+        kaynakConsent(c.pazarlama);
         if (!c.analitik) removeAnalyticsCookies();
         if (GTM_ID) {
             if (c.analitik || c.pazarlama) loadGTM();
@@ -241,7 +312,7 @@ padding:11px 10px;cursor:pointer;border:1px solid #041627;transition:opacity .2s
       <label class="lv-toggle"><input type="checkbox" id="lv-ana" aria-labelledby="lv-cat-ana"><span class="lv-sw"></span></label>\
     </div>\
     <div class="lv-cat">\
-      <div><h3 id="lv-cat-paz">Pazarlama / Hedefleme</h3><p>Google Ads (Google LLC) ve Meta Pixel (Meta Platforms, Inc.): reklamlarımızın etkinliğini ve dönüşümleri (form, arama, WhatsApp, katalog indirme) ölçmek, Google, Facebook ve Instagram\'da size uygun reklamlar göstermek için kullanılır. Verileriniz yurt dışına (başta ABD) aktarılır. Açık rızanıza tabidir.</p></div>\
+      <div><h3 id="lv-cat-paz">Pazarlama / Hedefleme</h3><p>Google Ads (Google LLC) ve Meta Pixel (Meta Platforms, Inc.): reklamlarımızın etkinliğini ve dönüşümleri (form, arama, WhatsApp, katalog indirme) ölçmek, Google, Facebook ve Instagram\'da size uygun reklamlar göstermek için kullanılır. Form gönderirseniz hangi reklamdan geldiğiniz talebinizle birlikte kaydedilir. Verileriniz yurt dışına (başta ABD) aktarılır. Açık rızanıza tabidir.</p></div>\
       <label class="lv-toggle"><input type="checkbox" id="lv-paz" aria-labelledby="lv-cat-paz"><span class="lv-sw"></span></label>\
     </div>\
     <div class="lv-actions">\
@@ -308,7 +379,7 @@ padding:11px 10px;cursor:pointer;border:1px solid #041627;transition:opacity .2s
             e.preventDefault(); open(read() ? 2 : 1, true);
         });
         var c = read();
-        if (c) applyConsent(c, false, false); else open(1);
+        if (c) applyConsent(c, false, false); else { kaynakConsent(false); open(1); }
     }
     window.LVCerez = { open: function () { open(read() ? 2 : 1, true); }, get: read };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

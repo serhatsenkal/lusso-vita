@@ -114,7 +114,9 @@
                 marketingConsent: checked('marketingConsent'),
                 company: val('company'),
                 loadedAt: val('loadedAt'),
-                page: location.pathname
+                page: location.pathname,
+                // consent-aware: see "talep kaynağı" in cookie-consent.js
+                kaynak: window.LVKaynak ? window.LVKaynak.get() : null
             };
 
             if (data.name.length < 2 || data.name.length > 100) return show('error', MSG.name);
