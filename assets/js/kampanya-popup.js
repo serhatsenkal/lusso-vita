@@ -1,5 +1,5 @@
 /*
- * Lusso Vita - kampanya pop-up'ı ("İlk taksit Şubat 2027", Meta form reklamındaki görsel).
+ * Lusso Vita - kampanya pop-up'ı ("Son 5 daire" yıl sonu kampanya görseli: Tasarım 3 - Salon).
  *
  *  - Sayfa açıldıktan DELAY_MS (1,5 sn) sonra bir kez gösterilir; aynı oturumda tekrar çıkmaz
  *    (sessionStorage, takip/çerez yok).
@@ -15,9 +15,9 @@
 
     var END = new Date('2027-02-01T00:00:00+03:00');   // kampanya bitişi
     var DELAY_MS = 1500;
-    var KEY = 'lv_kampanya_ilk_taksit_gosterildi';
-    var IMG = 'assets/images/kampanya/ilk-taksit-subat-2027.jpg';
-    var WA = 'https://wa.me/905331587419?text=' + encodeURIComponent('Merhaba, "İlk taksit Şubat 2027" kampanyası hakkında bilgi almak istiyorum.');
+    var KEY = 'lv_kampanya_son5_gosterildi';
+    var IMG = 'assets/images/kampanya/yil-sonu-son-5-daire.jpg';
+    var WA = 'https://wa.me/905331587419?text=' + encodeURIComponent('Merhaba, "Son 5 daire" yıl sonu kampanyası hakkında bilgi almak istiyorum.');
     var TEL = 'tel:+903129118883';
     var FORM = 'hakkimizda.html#iletisim';
     // İlk düğme her cihazda form: sayfada form varsa oraya iner, yoksa İletişim'e gider.
@@ -72,9 +72,9 @@ width:min(420px,calc(100vw - 32px),calc((100dvh - 176px) * .8))}\
         root = document.createElement('div');
         root.id = 'lv-kp';
         root.innerHTML =
-            '<div class="lv-kp-card' + (MOBILE ? ' lv-kp-tall' : '') + '" role="dialog" aria-modal="true" aria-label="Kampanya: İlk taksit Şubat 2027, yüzde 50 peşinat, 18 ay sıfır faiz">' +
+            '<div class="lv-kp-card' + (MOBILE ? ' lv-kp-tall' : '') + '" role="dialog" aria-modal="true" aria-label="Kampanya: Yıl sonu kapanışına özel lansman fiyatlarıyla son 5 daire">' +
             '<button type="button" class="lv-kp-x" aria-label="Kapat">&times;</button>' +
-            '<img src="' + IMG + '" width="800" height="1000" alt="İlk taksit Şubat 2027. %50 peşinat, kalanı 18 ay sıfır faiz. Lusso Vita.">' +
+            '<img src="' + IMG + '" width="800" height="1000" alt="Lusso Vita. Yıl sonu kapanışına özel lansman fiyatlarıyla son 5 daire sahiplerini bekliyor. 2027 fiyat listesinden önce yerinizi ayırtın.">' +
             '<div class="lv-kp-actions' + (MOBILE ? ' lv-kp-m' : '') + '">' +
             '<a class="lv-kp-form" href="' + FORM + '">Formu doldurun</a>' +
             (MOBILE
