@@ -13,7 +13,7 @@
 (function () {
     'use strict';
 
-    var END = new Date('2027-02-01T00:00:00+03:00');   // kampanya bitişi
+    var END = new Date('2027-01-02T00:00:00+03:00');   // 2 Ocak 2027'de kaldırılır (Şubat kampanyası iptal, Ocak kampanyası gelince güncellenecek)
     var DELAY_MS = 1500;
     var KEY = 'lv_kampanya_son5_gosterildi';
     var IMG = 'assets/images/kampanya/yil-sonu-son-5-daire.jpg';
