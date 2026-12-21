@@ -123,7 +123,7 @@
             "@type": "QuantitativeValue",
             "value": 86.57,
             "unitCode": "MTK",
-            "description": "86.57 m² brüt / 71.78 m² net"
+            "description": "86.57 m² brüt / 74.36 m² net"
           }
         },
         {
@@ -199,7 +199,7 @@
           "name": "2+1 dairelerin metrekareleri nedir?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "2+1 daireler K1, K2, K3, B1 ve B2 olmak üzere beş tiptir; brüt alanlar 85,92 m² ile 122,27 m², net alanlar 71,78 m² ile 103,90 m² arasındadır. Örneğin 2+1 K3 tipi 90,31 m² brüt ve 77,07 m² nettir."
+            "text": "2+1 daireler K1, K2, K3, B1 ve B2 olmak üzere beş tiptir; brüt alanlar 85,92 m² ile 122,27 m², net alanlar 73,37 m² ile 103,90 m² arasındadır. Örneğin 2+1 K3 tipi 90,31 m² brüt ve 77,07 m² nettir."
           }
         },
         {
@@ -431,7 +431,7 @@
 </details>
 <details class="group border-b border-outline-variant/30 py-6">
 <summary class="flex justify-between items-center cursor-pointer list-none font-headline-sm text-headline-sm text-primary">2+1 dairelerin metrekareleri nedir?<span class="material-symbols-outlined text-brushed-bronze transition-transform group-open:rotate-45">add</span></summary>
-<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed mt-4 max-w-3xl">2+1 daireler K1, K2, K3, B1 ve B2 olmak üzere beş tiptir; brüt alanlar 85,92 m² ile 122,27 m², net alanlar 71,78 m² ile 103,90 m² arasındadır. Örneğin 2+1 K3 tipi 90,31 m² brüt ve 77,07 m² nettir.</p>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed mt-4 max-w-3xl">2+1 daireler K1, K2, K3, B1 ve B2 olmak üzere beş tiptir; brüt alanlar 85,92 m² ile 122,27 m², net alanlar 73,37 m² ile 103,90 m² arasındadır. Örneğin 2+1 K3 tipi 90,31 m² brüt ve 77,07 m² nettir.</p>
 </details>
 <details class="group border-b border-outline-variant/30 py-6">
 <summary class="flex justify-between items-center cursor-pointer list-none font-headline-sm text-headline-sm text-primary">Dairelerde hangi teknik özellikler var?<span class="material-symbols-outlined text-brushed-bronze transition-transform group-open:rotate-45">add</span></summary>
@@ -546,11 +546,11 @@
                     { name: "Giriş Holü", area: "4.47 m²", x: "65.6%", y: "72.2%" }, { name: "Yaşam Alanı", area: "16.19 m²", x: "40.6%", y: "72.2%" },
                     { name: "Yatak Odası", area: "11.58 m²", x: "31.3%", y: "37%" }, { name: "Banyo", area: "3.30 m²", x: "59.9%", y: "24.1%" }, { name: "Balkon", area: "2.63 m²", x: "22.4%", y: "64.8%" }
                 ] },
-            "2+1 K1": { title: "2+1 Tip K1", net: "71.78 m²", brut: "86.57 m²", image: "assets/images/kat-planlari/2-plus-1-k1-final.webp",
+            "2+1 K1": { title: "2+1 Tip K1", net: "74.36 m²", brut: "86.57 m²", image: "assets/images/kat-planlari/2-plus-1-k1-final.webp",
                 rooms: [
-                    { name: "Giriş Holü", area: "6.17 m²", x: "53.1%", y: "27.8%" }, { name: "Yaşam Alanı", area: "23.84 m²", x: "59.4%", y: "61.1%" }, { name: "Yatak Odası", area: "10.62 m²", x: "48.8%", y: "83.3%" },
-                    { name: "Ebeveyn Yatak Odası", area: "12.90 m²", x: "31.3%", y: "83.3%" }, { name: "Ebeveyn Banyosu", area: "4.05 m²", x: "21.3%", y: "38.9%" }, { name: "Banyo", area: "3.97 m²", x: "39.4%", y: "35.6%" },
-                    { name: "Koridor", area: "3.51 m²", x: "40.6%", y: "51.1%" }, { name: "Balkon", area: "6.72 m²", x: "68.1%", y: "86.3%" }
+                    { name: "Yaşam Alanı", area: "31.70 m²", nums: [1, 2] }, { name: "Yatak Odası", area: "11.32 m²", nums: [3] },
+                    { name: "Ebeveyn Yatak Odası", area: "13.74 m²", nums: [4] }, { name: "Ebeveyn Banyosu", area: "4.10 m²", nums: [5] }, { name: "Banyo", area: "4.00 m²", nums: [6] },
+                    { name: "Koridor", area: "3.20 m²", nums: [7] }, { name: "Balkon", area: "6.30 m²", nums: [8] }
                 ] },
             "2+1 K2": { title: "2+1 Tip K2", net: "73.37 m²", brut: "85.92 m²", image: "assets/images/kat-planlari/2-plus-1-k2-final.webp",
                 rooms: [
@@ -606,7 +606,7 @@
                 document.getElementById('plan-pins').innerHTML = '';
                 roomContainer.innerHTML = data.rooms.map((room, i) => `
                     <div class="flex items-center gap-3 py-4 px-6 room-row">
-                        <span class="w-6 h-6 shrink-0 rounded-full bg-primary text-surface flex items-center justify-center font-label-caps text-[10px] font-bold">${i + 1}</span>
+                        <span class="flex shrink-0 gap-1">${(room.nums || [i + 1]).map(n => `<span class="w-6 h-6 rounded-full bg-primary text-surface flex items-center justify-center font-label-caps text-[10px] font-bold">${n}</span>`).join('')}</span>
                         <span class="font-body-md text-on-surface flex-1">${room.name}</span>
                         <span class="font-body-md font-semibold text-primary">${room.area}</span>
                     </div>
