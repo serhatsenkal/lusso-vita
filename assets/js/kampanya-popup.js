@@ -132,6 +132,8 @@ width:min(420px,calc(100vw - 32px),calc((100dvh - 176px) * .8))}\
 
     function menuOpen() {
         var m = document.getElementById('mobile-menu');
+        // 3D gezinti penceresi açıkken de bekle (daire-tipleri.html)
+        if (document.body.classList.contains('gezinti-acik')) return true;
         return !!(m && !m.classList.contains('hidden'));
     }
 

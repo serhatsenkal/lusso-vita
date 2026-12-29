@@ -32,15 +32,8 @@
         .kat-tab-active { color: #041627; border-bottom: 2px solid #041627; }
         .kat-tab-inactive { color: #74777d; border-bottom: 2px solid transparent; }
         .kat-plan-transition { transition: opacity 0.4s ease, transform 0.4s ease; }
-        .kat-pin {
-            position: absolute; transform: translate(-50%, -50%);
-            width: 26px; height: 26px; border-radius: 9999px;
-            background: #041627; color: #fcf9f1; border: 2px solid #E3D9C6;
-            display: flex; align-items: center; justify-content: center;
-            font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 700;
-            box-shadow: 0 2px 8px rgba(4,22,39,.35);
-        }
-        @media (max-width: 767px) { .kat-pin { width: 20px; height: 20px; font-size: 10px; } }
+        /* oda numaraları 2D plandaki numaralardır; 3D planda oda adları yazar */
+        section:has(#villa3d:not(.yok)) .oda-no { display: none; }
     </style>
 <script id="tailwind-config">
         tailwind.config = {
@@ -309,8 +302,8 @@
 
 <div class="flex justify-start md:justify-center border-b border-outline-variant/30 mb-12 overflow-x-auto no-scrollbar">
 <div class="flex gap-8 md:gap-16">
-<button class="kat-tab-btn px-6 py-4 font-label-caps text-label-caps transition-all duration-300 kat-tab-active" data-kat="bodrum" onclick="switchKat('bodrum')">BODRUM KAT</button>
-<button class="kat-tab-btn px-6 py-4 font-label-caps text-label-caps transition-all duration-300 kat-tab-inactive hover:opacity-100" data-kat="zemin" onclick="switchKat('zemin')">ZEMİN KAT</button>
+<button class="kat-tab-btn px-6 py-4 font-label-caps text-label-caps transition-all duration-300 kat-tab-inactive hover:opacity-100" data-kat="bodrum" onclick="switchKat('bodrum')">BODRUM KAT</button>
+<button class="kat-tab-btn px-6 py-4 font-label-caps text-label-caps transition-all duration-300 kat-tab-active" data-kat="zemin" onclick="switchKat('zemin')">ZEMİN KAT</button>
 <button class="kat-tab-btn px-6 py-4 font-label-caps text-label-caps transition-all duration-300 kat-tab-inactive hover:opacity-100" data-kat="1kat" onclick="switchKat('1kat')">1. KAT</button>
 </div>
 </div>
@@ -318,14 +311,13 @@
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
 <div class="lg:col-span-7 lg:mt-[28px] bg-white rounded-2xl p-4 md:p-10 border border-outline-variant/10 shadow-sm overflow-hidden">
 <div class="kat-plan-transition opacity-100 transform scale-100 flex justify-center overflow-hidden" id="kat-plan-viewport">
-<div class="relative inline-block cursor-pointer group" onclick="openLightbox(document.getElementById('kat-plan-img').src, document.getElementById('kat-plan-title').textContent)">
-<img alt="Villa kat planı" class="w-full h-auto max-w-4xl drop-shadow-xl transition-transform duration-700 group-hover:scale-105" id="kat-plan-img" src="assets/images/villa/kat-planlari/bodrum-kat.jpg">
-<div class="absolute inset-0" id="kat-plan-pins"></div>
+<div id="villa3d" class="lvp boy yok" data-plan="zemin">
+<img alt="Villa kat planı" id="kat-plan-img" loading="lazy" src="assets/images/villa/kat-planlari/zemin-bahce-kati-final.webp" onclick="openLightbox(this.src, document.getElementById('kat-plan-title').textContent)">
 </div>
 </div>
 </div>
 <div class="lg:col-span-5 kat-plan-transition opacity-100 transform translate-x-0" id="kat-plan-desc">
-<h4 class="font-headline-md text-headline-md text-primary mb-4" id="kat-plan-title">Bodrum Kat</h4>
+<h4 class="font-headline-md text-headline-md text-primary mb-4" id="kat-plan-title">Zemin Kat</h4>
 <div class="divide-y divide-outline-variant/20 border-t border-b border-outline-variant/20" id="kat-plan-rooms"></div>
 <div class="grid grid-cols-2 gap-4 mt-6">
 <div class="bg-primary p-6 rounded-xl text-on-primary shadow-lg">
@@ -589,16 +581,13 @@
             const data = katPlanData[kat];
             const img = document.getElementById('kat-plan-img');
             const title = document.getElementById('kat-plan-title');
-            const pins = document.getElementById('kat-plan-pins');
             const roomsList = document.getElementById('kat-plan-rooms');
 
             title.textContent = data.title;
 
-            pins.innerHTML = data.pinsBaked ? '' : data.rooms.map((r, i) => `<span class="kat-pin" style="left:${r.x}; top:${r.y};">${i + 1}</span>`).join('');
-
             roomsList.innerHTML = data.rooms.map((r, i) => `
                 <div class="flex items-center gap-4 py-3">
-                    <span class="w-7 h-7 shrink-0 rounded-full bg-primary text-surface flex items-center justify-center font-label-caps text-[11px] font-bold">${i + 1}</span>
+                    <span class="oda-no w-7 h-7 shrink-0 rounded-full bg-primary text-surface flex items-center justify-center font-label-caps text-[11px] font-bold">${i + 1}</span>
                     <span class="font-body-md text-on-surface flex-1">${r.name}</span>
                     <span class="font-body-md font-semibold text-primary">${r.area}</span>
                 </div>
@@ -608,13 +597,9 @@
             document.getElementById('kat-plan-total-net').textContent = totalNet.toFixed(2).replace(/\.00$/, '') + ' m²';
             document.getElementById('kat-plan-brut').textContent = data.brut;
 
-            // Preload the image fully before swapping src, so the previous
-            // render never lingers on screen while the new one downloads.
-            const preloader = new Image();
-            const finish = () => { img.src = data.image; if (onReady) onReady(); };
-            preloader.onload = finish;
-            preloader.onerror = finish;
-            preloader.src = data.image;
+            window.LVPlan?.sec(document.getElementById('villa3d'), kat);
+            img.src = data.image; // yalnız 3D açılamazsa görünür
+            if (onReady) onReady();
         }
 
         function switchKat(kat) {
@@ -644,7 +629,8 @@
             }, 250);
         }
 
-        renderKatPlan('bodrum');
+        renderKatPlan('zemin');
+        document.getElementById('villa3d').addEventListener('lvp-kapandi', (e) => switchKat(e.detail.plan));
 
         const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
         const observer = new IntersectionObserver((entries) => {
@@ -661,6 +647,7 @@
 <a href="https://wa.me/905331587419?text=Merhaba%2C%20Projeniz%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ile iletişime geç" class="fixed bottom-24 right-5 md:bottom-8 md:right-8 z-40 w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#25D366] flex items-center justify-center shadow-lg hover:scale-110 transition-transform duration-300">
 <span class="material-symbols-outlined text-white text-2xl md:text-3xl">chat</span>
 </a>
+<script src="assets/js/plan3d.js"></script>
 <script src="assets/js/lightbox-nav.js"></script>
 <script src="assets/js/lead-form.js"></script>
 <script src="assets/js/cookie-consent.js"></script>
