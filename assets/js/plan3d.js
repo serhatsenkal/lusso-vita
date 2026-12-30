@@ -75,6 +75,21 @@
     `;
     document.head.append(stil);
 
+    // ---------- önden indirme: bilgisayarda aynı gruptaki öbür planlar arkada sırayla iner, sekme beklemeden açılır ----------
+    const inen = new Set(), ag = navigator.connection;
+    const tasarruf = dar || (ag && (ag.saveData || (ag.effectiveType && ag.effectiveType !== '4g')));
+    let indirme = null;
+    const indirmeyiBirak = (k) => { if (indirme && indirme.k !== k) { indirme.iptal.abort(); indirme = null; } }; // istenen plan hattı paylaşmasın
+    const uzak = (q) => { const r = q.e.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
+    async function ondenIndir() { // her adımda ekrana en yakın kutunun grubundan başlar
+        if (tasarruf || indirme || !destek) return;
+        const k = kutular.filter((q) => q.yakin && q.f && inen.has(q.plan)).sort((a, b) => uzak(a) - uzak(b)).flatMap((q) => GRUP[PLAN[q.plan].grup].plan).map((p) => p[0]).find((x) => !inen.has(x));
+        if (!k) return;
+        const is = indirme = { k, iptal: new AbortController() }, yol = PLAN[k].yol.replace('index.html', '');
+        try { await Promise.all(['maket.glb.gz', 'maket-isik.webp'].map((d) => fetch(yol + d, { priority: 'low', signal: is.iptal.signal }).then((r) => r.arrayBuffer()))); } catch (e) { if (indirme === is) indirme = null; return; }
+        inen.add(k); if (indirme === is) { indirme = null; ondenIndir(); }
+    }
+
     // ---------- sayfa içindeki planlar ----------
     const kutular = [];
     const birak = (k) => { k.alan.replaceChildren(); k.f = null; };
@@ -83,6 +98,7 @@
         k.e.classList.toggle('yok', !destek);
         if (!destek || !k.yakin || !p || (dar && acik()) || (k.f && k.f.dataset.plan === p.k)) return;
         if (k.f && !k.f.classList.contains('hazir')) k.f.remove();
+        indirmeyiBirak(p.k);
         k.f = cerceve(p, '', ', döndürülebilir 3D plan');
         k.alan.append(k.f);
     }
@@ -95,7 +111,7 @@
         e.append(k.alan, ac3); kutular.push(k);
         new IntersectionObserver((x) => {
             k.yakin = x[x.length - 1].isIntersecting;
-            if (k.yakin) kur(k); else if (dar) birak(k); // telefonda uzaktaki model bellekten çıkar
+            if (k.yakin) { kur(k); ondenIndir(); } else if (dar) birak(k); // telefonda uzaktaki model bellekten çıkar
         }, { rootMargin: '400px' }).observe(e);
         e.classList.toggle('yok', !destek);
     }
@@ -131,6 +147,7 @@
     function hazirla(k) {
         let f = havuz.get(k); if (f) { havuz.delete(k); havuz.set(k, f); return f; }
         for (const [a, x] of havuz) { if (havuz.size < (dar ? 2 : 4)) break; if (x !== simdi) { x.remove(); havuz.delete(a); } }
+        indirmeyiBirak(k);
         f = cerceve(PLAN[k], '?pencere=1&bekle=1', ', 3D plan'); f.allow = 'fullscreen'; sahne.append(f); havuz.set(k, f); return f;
     }
     // Yeni plan arkada hazırlanır, sonra eskisinin yerine yumuşakça geçer. Aynı grupta bakış açısı korunur.
@@ -181,11 +198,11 @@
         const m = e.data, x = [...havuz.values()].find((f) => f.contentWindow === e.source), k = kutular.find((q) => [...q.alan.children].some((f) => f.contentWindow === e.source));
         if (m === 'lv-3d-yok' && (x || k)) { destek = false; kapat(); for (const q of kutular) { birak(q); q.e.classList.add('yok'); } return; }
         if (x) {
-            if (m === 'lv-3d-hazir') { x.lvHazir = true; if (x === simdi) { soyle(x, 'lv-3d-uyan'); pen.classList.remove('yukleniyor'); } }
+            if (m === 'lv-3d-hazir') { x.lvHazir = true; inen.add(x.dataset.plan); ondenIndir(); if (x === simdi) { soyle(x, 'lv-3d-uyan'); pen.classList.remove('yukleniyor'); } }
             if (m === 'lv-3d-kapat') kapat();
             if (m && m.lv === 'daire') goster(m.tip === '1+1' ? '1+1' : '2+1 ' + m.tip);
         } else if (k) {
-            if (m === 'lv-3d-hazir' && k.f && e.source === k.f.contentWindow) { k.f.classList.add('hazir'); for (const f of [...k.alan.children]) if (f !== k.f) { f.classList.remove('hazir'); setTimeout(() => f.remove(), 450); } if (acik()) soyle(k.f, 'lv-3d-uyu'); }
+            if (m === 'lv-3d-hazir' && k.f && e.source === k.f.contentWindow) { inen.add(k.f.dataset.plan); ondenIndir(); k.f.classList.add('hazir'); for (const f of [...k.alan.children]) if (f !== k.f) { f.classList.remove('hazir'); setTimeout(() => f.remove(), 450); } if (acik()) soyle(k.f, 'lv-3d-uyu'); }
             if (m && m.lv === 'daire') ac(m.tip === '1+1' ? '1+1' : '2+1 ' + m.tip, k);
         }
     });

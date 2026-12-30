@@ -606,8 +606,9 @@
             const viewport = document.getElementById('kat-plan-viewport');
             const desc = document.getElementById('kat-plan-desc');
 
-            viewport.classList.remove('opacity-100', 'scale-100');
-            viewport.classList.add('opacity-0', 'scale-95');
+            // 3D açıkken yeni kat hemen yüklenmeye başlar, hazır olunca eskisinin yerine kendisi geçer
+            window.LVPlan?.sec(document.getElementById('villa3d'), kat);
+            if (!window.LVPlan?.destek) { viewport.classList.remove('opacity-100', 'scale-100'); viewport.classList.add('opacity-0', 'scale-95'); }
             desc.classList.remove('opacity-100', 'translate-x-0');
             desc.classList.add('opacity-0', 'translate-x-4');
 
