@@ -13,8 +13,8 @@
 (function () {
     const GRUP = [
         { ad: 'Daireler', plan: [['1+1', '1+1', '1-plus-1'], ['2+1 K1', '2+1 K1', '2-plus-1-k1'], ['2+1 K2', '2+1 K2', '2-plus-1-k2'], ['2+1 K3', '2+1 K3', '2-plus-1-k3'], ['2+1 B1', '2+1 B1', '2-plus-1-b1'], ['2+1 B2', '2+1 B2', '2-plus-1-b2']] },
-        { ad: 'Kat Planları', plan: [['zemin-6', 'Zemin–6. kat', 'kat-5-daire'], ['6-8', '6.–8. kat', 'kat-3-daire']] },
-        { ad: 'Villa', plan: [['bodrum', 'Bodrum', 'villa-bodrum'], ['zemin', 'Zemin kat', 'villa-zemin'], ['1kat', '1. kat', 'villa-kat1']], ilk: 1 }
+        { ad: 'Kat Planları', plan: [['zemin-6', 'Zemin–6. Kat', 'kat-5-daire'], ['6-8', '6.–8. Kat', 'kat-3-daire']] },
+        { ad: 'Villa', plan: [['bodrum', 'Bodrum', 'villa-bodrum'], ['zemin', 'Zemin Kat', 'villa-zemin'], ['1kat', '1. Kat', 'villa-kat1']], ilk: 1 }
     ];
     const PLAN = {};
     GRUP.forEach((g, i) => { g.son = g.plan[g.ilk || 0][0]; g.plan.forEach(([k, ad, yol]) => { PLAN[k] = { k, ad, grup: i, yol: 'assets/3d/' + yol + '/index.html' }; }); });
